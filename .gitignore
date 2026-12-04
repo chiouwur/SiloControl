@@ -21,7 +21,8 @@ local.properties
 .kotlin/
 **/build/
 **/target/
-**/data/
+/backend/**/data/
+/silocontrol-backend/**/data/
 local.properties
 keystore.properties
 keystore/
