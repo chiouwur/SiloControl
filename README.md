@@ -1,100 +1,315 @@
-# SiloControl · Monitoreo de alimento en silos
+# SiloControl — Sistema de Gestión de Silos Agrícolas
 
-App móvil Android (Kotlin + Jetpack Compose) con dos microservicios Spring Boot, para consultar desde terreno el nivel de alimento de los silos de granjas avícolas y ganaderas, registrar movimientos y recibir alertas de reposición.
+## Información del proyecto
 
-**Asignatura:** DSY1105 · Desarrollo de Aplicaciones Móviles · Duoc UC, sede Melipilla · **Caso 3** · **Evaluación:** Parcial 4
+- **Institución:** Duoc UC.
+- **Sede:** Melipilla.
+- **Asignatura:** Desarrollo de Aplicaciones Móviles.
+- **Código:** DSY1105.
 
-- **Repositorio:** _pegar aquí la URL de GitHub_
-- **Tablero Trello:** _pegar aquí la URL del tablero_
+### Integrantes
 
-## Integrantes
+- Rocío Palominos.
+- Matías Maldonado.
+- Matías Saravia.
 
-| Nombre y apellido | Rol en el proyecto |
-|---|---|
-| _Completar_ | _Completar_ |
-| _Completar_ | _Completar_ |
+## 1. Descripción del proyecto
 
-## Funcionalidades
+SiloControl es una aplicación móvil desarrollada para facilitar la administración y monitorización de silos agrícolas, permitiendo gestionar el inventario almacenado, registrar movimientos de productos y consultar el estado de los silos.
 
-- **Inicio de sesión** contra el microservicio de usuarios (JWT) con 3 perfiles: operario, supervisor y jefatura. La sesión se guarda en el celular.
-- **Silos por granja** con porcentaje, estado (Normal / Advertencia / Crítico), filtro por estado y botón para sincronizar.
-- **CRUD de silos** (supervisor): crear, editar y eliminar, siempre a través del microservicio.
-- **Registro de movimientos** (carga, descarga, consumo) con validaciones y **foto de evidencia** (cámara).
-- **Detalle del silo** con gráfico animado del historial y **clima de la granja** (API externa).
-- **Alertas** al pasar a nivel crítico: pantalla de alertas + notificación del sistema.
-- **Resumen** para supervisor/jefatura: existencias, estados y consumo de 7 días por granja.
-- **Funciona sin conexión para consultar:** Room guarda una copia de lo último descargado.
+El sistema integra una aplicación Android desarrollada en Kotlin, dos microservicios independientes desarrollados con Spring Boot y una API externa de información meteorológica.
 
-| Perfil | Secciones | Puede |
-|---|---|---|
-| Operario | Silos | Consultar y registrar movimientos |
-| Supervisor | Silos, Alertas, Resumen | Todo lo anterior + crear, editar y eliminar silos |
-| Jefatura | Resumen, Silos | Solo consultar |
+## 2. Funcionalidades
 
-## Arquitectura
+- Inicio de sesión y autenticación mediante JWT.
+- Control de acceso según el rol del usuario.
+- Consulta de granjas y silos agrícolas.
+- Creación, edición y eliminación de silos.
+- Registro de movimientos de carga, descarga y consumo.
+- Validación de stock disponible y capacidad máxima.
+- Consulta del historial de movimientos.
+- Captura de fotografías como evidencia.
+- Generación de alertas por niveles críticos de almacenamiento.
+- Notificaciones en el dispositivo móvil.
+- Visualización de indicadores de inventario.
+- Consulta de información meteorológica.
+- Persistencia local de datos mediante Room.
+- Consulta y visualización de cursos obtenidos desde el backend mediante Retrofit.
 
-```
-App Android (MVVM) ──HTTP+JWT──▶ usuarios-service   :8081  (H2: usuariosdb)
-  Pantalla → ViewModel → Repository ──▶ inventario-service :8082 (H2: inventariodb)
-                              │
-                              └─ Room (caché local)         API externa: Open-Meteo (HTTPS)
-```
+### Roles de usuario
 
-Detalle y trazabilidad con las rúbricas en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
-
-## Endpoints utilizados
-
-### Microservicio `usuarios-service` (puerto 8081)
-
-| Método | Ruta | Descripción |
-|---|---|---|
-| POST | `/api/auth/login` | Recibe `{email, password}` y devuelve `{token, email, nombre, rol}` (JWT) |
-
-### Microservicio `inventario-service` (puerto 8082) · requiere `Authorization: Bearer <token>`
-
-| Método | Ruta | Rol permitido | Descripción |
+| Funcionalidad | Operario | Supervisor | Jefatura |
 |---|---|---|---|
-| GET | `/api/granjas` | todos | Lista de granjas con coordenadas |
-| GET | `/api/silos` | todos | Lista de silos |
-| GET | `/api/silos/{id}` | todos | Un silo |
-| POST | `/api/silos` | SUPERVISOR | Crea un silo |
-| PUT | `/api/silos/{id}` | SUPERVISOR | Edita granja, código y capacidad |
-| DELETE | `/api/silos/{id}` | SUPERVISOR | Elimina el silo y sus movimientos |
-| GET | `/api/movimientos?siloId=` | todos | Movimientos (todos o de un silo) |
-| POST | `/api/movimientos` | OPERARIO, SUPERVISOR | Registra carga, descarga o consumo y actualiza el nivel |
+| Consultar silos | Sí | Sí | Sí |
+| Registrar movimientos | Sí | Sí | No |
+| Crear, editar y eliminar silos | No | Sí | No |
+| Consultar pantalla de alertas | No | Sí | No |
+| Consultar resumen de inventario | No | Sí | Sí |
+| Consultar cursos | Sí | Sí | Sí |
 
-### API externa (Retrofit, sin clave)
+## 3. Tecnologías utilizadas
 
-| Método | URL | Uso |
+| Componente | Tecnologías |
+|---|---|
+| Aplicación móvil | Kotlin, Jetpack Compose, Material 3 |
+| Arquitectura móvil | MVVM |
+| Comunicación HTTP | Retrofit, OkHttp, Gson |
+| Persistencia local | Room |
+| Procesamiento asíncrono | Kotlin Coroutines |
+| Backend | Java, Spring Boot |
+| Persistencia backend | Spring Data JPA, H2 Database |
+| Seguridad | JWT, BCrypt, control de acceso por roles |
+| API externa | Open-Meteo |
+| Pruebas unitarias | JUnit, MockK |
+| Construcción del proyecto | Gradle, Maven |
+| Control de versiones | Git, GitHub |
+| Firma del APK | Keytool, APKSigner |
+
+## 4. Arquitectura del sistema
+
+La aplicación móvil implementa el patrón arquitectónico MVVM (Model-View-ViewModel), separando la interfaz de usuario, la gestión del estado y el acceso a los datos.
+
+El backend se encuentra dividido en dos microservicios, cada uno con su propia base de datos H2.
+
+### Microservicio de usuarios
+
+- Puerto: 8081.
+- Responsable de la autenticación de usuarios.
+- Validación de credenciales.
+- Emisión de tokens JWT.
+
+### Microservicio de inventario
+
+- Puerto: 8082.
+- Gestión de granjas y silos.
+- Registro de movimientos.
+- Validación y actualización de stock.
+- Gestión de información de cursos.
+
+La comunicación entre la aplicación móvil y los microservicios se realiza mediante una API REST, utilizando Retrofit y solicitudes HTTP.
+
+## 5. Endpoints utilizados
+
+### 5.1. Microservicio de usuarios
+
+URL base: `http://localhost:8081`
+
+| Método HTTP | Endpoint | Descripción |
 |---|---|---|
-| GET | `https://api.open-meteo.com/v1/forecast?latitude=&longitude=&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m` | Clima actual de la granja en el detalle del silo |
+| POST | `/api/auth/login` | Autenticar usuario y obtener token JWT |
 
-## Pasos para ejecutar
+### 5.2. Microservicio de inventario
 
-**1. Microservicios** (requieren JDK 17+ y Maven 3.9+; cada uno en su propia terminal):
+URL base: `http://localhost:8082`
+
+| Método HTTP | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/granjas` | Obtener listado de granjas |
+| GET | `/api/silos` | Obtener listado de silos |
+| GET | `/api/silos/{id}` | Obtener información de un silo |
+| POST | `/api/silos` | Crear un silo |
+| PUT | `/api/silos/{id}` | Actualizar un silo |
+| DELETE | `/api/silos/{id}` | Eliminar un silo |
+| GET | `/api/movimientos?siloId={id}` | Consultar movimientos de un silo |
+| POST | `/api/movimientos` | Registrar un movimiento |
+| GET | `/api/cursos` | Obtener listado de cursos |
+
+Las solicitudes protegidas incorporan el token JWT mediante el encabezado HTTP:
+
+```http
+Authorization: Bearer <token>
+```
+
+### 5.3. API externa — Open-Meteo
+
+URL base: `https://api.open-meteo.com/`
+
+| Método HTTP | Endpoint | Descripción |
+|---|---|---|
+| GET | `/v1/forecast` | Consultar información meteorológica según ubicación geográfica |
+
+La integración con Open-Meteo permite complementar la información de los silos con datos meteorológicos.
+
+Documentación oficial: https://open-meteo.com/en/docs
+
+## 6. Seguridad
+
+El sistema incorpora mecanismos de seguridad orientados a proteger el acceso a los recursos y mantener la integridad de los datos.
+
+- Autenticación mediante tokens JWT.
+- Protección de contraseñas mediante BCrypt.
+- Autorización basada en roles.
+- Incorporación automática del token JWT mediante un interceptor HTTP.
+- Validación de datos de entrada.
+- Validación de movimientos de inventario.
+- Control de capacidad máxima y disponibilidad de stock.
+- Gestión transaccional de operaciones de inventario.
+
+## 7. Instrucciones de ejecución
+
+### 7.1. Requisitos previos
+
+- Git.
+- Android Studio.
+- Android SDK 36.1.
+- JDK 21 para el entorno de construcción de Gradle.
+- Apache Maven.
+- Emulador Android o dispositivo físico compatible.
+
+### 7.2. Clonar el repositorio
 
 ```bash
-cd backend/usuarios-service   && mvn spring-boot:run     # http://localhost:8081
-cd backend/inventario-service && mvn spring-boot:run     # http://localhost:8082
+git clone https://github.com/chiouwur/SiloControl.git
+cd SiloControl
 ```
 
-Al primer arranque crean sus bases H2 con datos ficticios. Consolas: `http://localhost:8081/h2-console` y `http://localhost:8082/h2-console` (JDBC URL `jdbc:h2:file:./data/usuariosdb` / `inventariodb`, usuario `sa`, sin clave).
+### 7.3. Ejecutar el microservicio de usuarios
 
-**2. App Android**
+Abrir una terminal desde la raíz del proyecto y ejecutar:
 
-1. Abrir la carpeta raíz (la que tiene `app/` y `settings.gradle.kts`) en Android Studio y esperar el *Gradle Sync*.
-2. **Emulador:** ejecutar tal cual (usa `10.0.2.2` para llegar al PC).
-   **Celular físico:** poner la IP del PC en `gradle.properties` (`apiHost=192.168.X.X`), conectar ambos a la misma red, permitir los puertos 8081 y 8082 en el firewall y ejecutar.
-3. Ingresar con `supervisor@silos.cl` / `Supervisor1` (también `operario@silos.cl` / `Operario1` y `jefatura@silos.cl` / `Jefatura1`).
+```bash
+cd backend/usuarios-service
+mvn spring-boot:run
+```
 
-**3. Pruebas unitarias:** `./gradlew testDebugUnitTest`. Para ver la cobertura: clic derecho en `app/src/test` → *Run Tests in 'test' with Coverage*.
+El servicio estará disponible en:
 
-## APK firmado y llave `.jks`
+`http://localhost:8081`
 
-- Llave: [`keystore/silocontrol.jks`](keystore/silocontrol.jks) · configuración: [`keystore.properties`](keystore.properties) y bloque `signingConfigs` de [`app/build.gradle.kts`](app/build.gradle.kts).
-- Generar el APK: `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`.
-- Paso a paso y verificación de la firma: [`docs/APK_FIRMADO.md`](docs/APK_FIRMADO.md).
+### 7.4. Ejecutar el microservicio de inventario
 
-**Captura del APK firmado y .jks:** _agregar aquí la imagen `docs/img/apk-firmado.png`_
+Abrir una segunda terminal desde la raíz del proyecto y ejecutar:
 
-> La llave es exclusiva de este curso (contraseña pública en el repositorio). No debe usarse para publicar apps reales.
+```bash
+cd backend/inventario-service
+mvn spring-boot:run
+```
+
+El servicio estará disponible en:
+
+`http://localhost:8082`
+
+Ambos microservicios deben permanecer ejecutándose durante el uso de la aplicación.
+
+### 7.5. Ejecutar la aplicación móvil
+
+1. Abrir la carpeta raíz del proyecto en Android Studio.
+2. Esperar la sincronización de Gradle.
+3. Iniciar un dispositivo virtual desde Device Manager.
+4. Verificar que ambos microservicios estén ejecutándose.
+5. Seleccionar el dispositivo y presionar Run.
+
+La aplicación utiliza la dirección `10.0.2.2` para acceder a los microservicios desde el emulador Android.
+
+En caso de utilizar un dispositivo físico, se debe configurar la propiedad `apiHost` en el archivo `gradle.properties` con la dirección IP local del equipo que ejecuta los microservicios.
+
+### 7.6. Usuarios de demostración
+
+| Rol | Correo electrónico | Contraseña |
+|---|---|---|
+| Supervisor | supervisor@silos.cl | Supervisor1 |
+| Operario | operario@silos.cl | Operario1 |
+| Jefatura | jefatura@silos.cl | Jefatura1 |
+
+Estas credenciales corresponden exclusivamente al entorno académico de demostración.
+
+## 8. Pruebas unitarias
+
+Se implementaron pruebas unitarias para verificar el comportamiento de diferentes componentes de la aplicación:
+
+- Validación de credenciales.
+- Validación de campos numéricos.
+- Validación de creación y edición de silos.
+- Validación de movimientos de inventario.
+- Control de capacidad máxima.
+- Control de stock disponible.
+- Servicio de autenticación.
+- Procesamiento de respuestas de red.
+- Comportamiento de ViewModels.
+
+Para ejecutar las pruebas desde Windows:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
+
+El informe generado se encuentra en:
+
+`app/build/reports/tests/testDebugUnitTest/index.html`
+
+**Resultado obtenido:** ejecución exitosa de las pruebas unitarias.
+
+### Evidencia de ejecución
+
+![Pruebas unitarias](docs/evidencias/01_Pruebas_unitarias.png)
+
+## 9. Generación y firma del APK
+
+Se generó una llave privada mediante Keytool y se configuró la firma de la variante release de la aplicación mediante Gradle.
+
+### 9.1. Generación del keystore
+
+```bash
+keytool -genkeypair -keystore keystore/silocontrol.jks -storetype JKS -alias silocontrol -keyalg RSA -keysize 2048 -validity 10000
+```
+
+### 9.2. Configuración de firma
+
+La configuración de firma utiliza un archivo local denominado `keystore.properties`, que contiene la ubicación del keystore, el alias y las credenciales necesarias.
+
+Por motivos de seguridad, este archivo y la llave privada se encuentran excluidos del repositorio público mediante `.gitignore`.
+
+### 9.3. Generación del APK firmado
+
+Una vez configurado el keystore, ejecutar:
+
+```powershell
+.\gradlew.bat :app:assembleRelease
+```
+
+El APK generado se encuentra en:
+
+`app/build/outputs/apk/release/app-release.apk`
+
+### Evidencia del APK generado
+
+![APK firmado](docs/evidencias/02_APK_generado.png)
+
+### 9.4. Verificación de la firma digital
+
+La firma del APK fue verificada mediante la herramienta APKSigner.
+
+| Parámetro | Resultado |
+|---|---|
+| Estado de verificación | Exitoso |
+| Esquema de firma | APK Signature Scheme v2 |
+| Algoritmo criptográfico | RSA |
+| Tamaño de clave | 2048 bits |
+| Número de firmantes | 1 |
+| Nombre del certificado | SiloControl |
+| Unidad organizacional | DSY1105 |
+| Organización | Duoc UC |
+| Localidad | Melipilla |
+| País | Chile |
+
+La herramienta APKSigner entregó el resultado `Verifies`, confirmando la validez de la firma digital.
+
+### Evidencia de verificación
+
+![Verificación de firma digital](docs/evidencias/03_Firma_verificada.png)
+
+### Evidencia de la llave JKS generada
+
+![Keystore generado](docs/evidencias/04_Keystore.png)
+
+El APK firmado y la llave JKS se entregan por separado mediante el canal académico correspondiente.
+
+## 10. Repositorio del proyecto
+
+El código fuente de la aplicación móvil y los microservicios se encuentra disponible en el siguiente repositorio público:
+
+https://github.com/chiouwur/SiloControl
+
+---
+
+**SiloControl — Duoc UC, 2026.**
