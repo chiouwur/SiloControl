@@ -122,13 +122,36 @@ Authorization: Bearer <token>
 
 ### 5.3. API externa — Open-Meteo
 
-URL base: `https://api.open-meteo.com/`
+Open-Meteo es una API meteorológica que permite consultar las condiciones climáticas actuales según las coordenadas geográficas de cada granja, sin necesidad de utilizar una clave de API.
 
-| Método HTTP | Endpoint | Descripción |
+**URL base:** `https://api.open-meteo.com/`
+
+**Método HTTP:** GET
+
+**Endpoint:** `/v1/forecast`
+
+#### Parámetros de consulta
+
+| Parámetro | Tipo | Descripción |
 |---|---|---|
-| GET | `/v1/forecast` | Consultar información meteorológica según ubicación geográfica |
+| latitude | Double | Latitud de la granja |
+| longitude | Double | Longitud de la granja |
+| current | String | Variables meteorológicas solicitadas |
 
-La integración con Open-Meteo permite complementar la información de los silos con datos meteorológicos.
+#### Variables meteorológicas utilizadas
+
+| Variable | Descripción | Unidad |
+|---|---|---|
+| temperature_2m | Temperatura a 2 metros | °C |
+| relative_humidity_2m | Humedad relativa | % |
+| precipitation | Precipitación | mm |
+| wind_speed_10m | Velocidad del viento a 10 metros | km/h |
+
+La comunicación con la API externa se realiza mediante Retrofit, utilizando la interfaz `WeatherApiService.kt`.
+
+El repositorio `WeatherRepository.kt` se encarga de procesar las respuestas, gestionar los errores y transformar los datos recibidos en un objeto de dominio `Weather`.
+
+Esta integración es independiente de los microservicios propios y de la base de datos local Room.
 
 Documentación oficial: https://open-meteo.com/en/docs
 
