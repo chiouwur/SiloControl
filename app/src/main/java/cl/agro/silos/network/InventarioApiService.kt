@@ -33,6 +33,12 @@ data class MovimientoDto(
 
 data class MovimientoRequest(val siloId: Long, val tipo: String, val kg: Double)
 
+data class CursoDto(
+    val id: Long,
+    val nombre: String,
+    val carrera: String
+)
+
 /** Microservicio inventario-service (puerto 8082). Requiere el JWT en cada llamada. */
 interface InventarioApiService {
 
@@ -41,6 +47,9 @@ interface InventarioApiService {
 
     @GET("api/silos")
     suspend fun obtenerSilos(): Response<List<SiloDto>>
+
+    @GET("api/cursos")
+    suspend fun obtenerCursos(): Response<List<CursoDto>>
 
     @POST("api/silos")
     suspend fun crearSilo(@Body request: SiloRequest): Response<SiloDto>
